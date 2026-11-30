@@ -176,7 +176,7 @@ body {
   top: 0;
   z-index: 20;
   margin-top: 8px;
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  background: var(--bg); background: color-mix(in srgb, var(--bg) 88%, transparent);
   border-bottom: 1px solid var(--line);
   backdrop-filter: blur(12px);
   animation: rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.55s both;

@@ -38,7 +38,7 @@ button { cursor: pointer; }
 .btn--block { width: 100%; }
 
 /* ---------- Encabezado ---------- */
-.header { position: sticky; top: 0; z-index: 40; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px); transition: box-shadow 0.2s ease; }
+.header { position: sticky; top: 0; z-index: 40; background: var(--bg); background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px); transition: box-shadow 0.2s ease; }
 .header.is-scrolled { box-shadow: 0 6px 20px -14px rgba(30, 58, 95, 0.5); }
 .header-inner { display: flex; align-items: center; gap: 16px; width: min(100% - 32px, 1120px); margin: 0 auto; padding: 12px 0; }
 .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }

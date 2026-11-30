@@ -37,8 +37,8 @@
 .cz-option { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 14px; border: 1px solid var(--cz-line, rgba(0, 0, 0, 0.12)); border-radius: 16px; background: var(--cz-card, #f5f5f5); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color 0.2s ease, background 0.2s ease, scale 0.15s ease; }
 .cz-option:hover { border-color: var(--cz-accent, #f2a65a); }
 .cz-option:active { scale: 0.98; }
-.cz-option.is-on { border-color: var(--cz-accent, #f2a65a); background: color-mix(in srgb, var(--cz-accent, #f2a65a) 14%, var(--cz-card, #f5f5f5)); }
-.cz-option > i { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: color-mix(in srgb, var(--cz-accent, #f2a65a) 18%, transparent); color: var(--cz-accent, #f2a65a); font-size: 1.05rem; }
+.cz-option.is-on { border-color: var(--cz-accent, #f2a65a); background: var(--cz-card, #f5f5f5); background: color-mix(in srgb, var(--cz-accent, #f2a65a) 14%, var(--cz-card, #f5f5f5)); }
+.cz-option > i { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: rgba(127, 127, 127, 0.14); background: color-mix(in srgb, var(--cz-accent, #f2a65a) 18%, transparent); color: var(--cz-accent, #f2a65a); font-size: 1.05rem; }
 .cz-option strong { display: block; font-size: 1rem; font-weight: 600; line-height: 1.25; }
 .cz-option small { display: block; margin-top: 2px; font-size: 0.82rem; color: var(--cz-muted, rgba(0, 0, 0, 0.6)); }
 
