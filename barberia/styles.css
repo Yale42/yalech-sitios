@@ -1,4 +1,16 @@
 /* Filo · sitio de ejemplo (3 páginas: inicio, servicios y agenda) */
+/* Respaldo de Oswald mientras carga: Arial (o Roboto en Android) achicada para que mida casi lo mismo que
+   Oswald, que es angosta. Así los títulos no cambian de renglones (ni brinca la página) al llegar la letra.
+   Ancho y alto de renglón medidos con ambas letras. */
+@font-face { font-family: "Oswald Respaldo"; font-weight: 300 500; size-adjust: 75.6%; ascent-override: 157.4%; descent-override: 38.4%; line-gap-override: 0%;
+  src: local("Arial"), local("ArialMT"), local("Roboto"), local("Roboto-Regular"), local("Liberation Sans"), local("LiberationSans"), local("Helvetica"); }
+@font-face { font-family: "Oswald Respaldo"; font-weight: 600 900; size-adjust: 77.5%; ascent-override: 153.5%; descent-override: 37.4%; line-gap-override: 0%;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"), local("Liberation Sans Bold"), local("LiberationSans-Bold"), local("Helvetica Bold"); }
+/* Igual para el texto (Karla): en vez de la letra del sistema, que en algunos equipos es más ancha. */
+@font-face { font-family: "Karla Respaldo"; font-weight: 200 500; size-adjust: 101%; ascent-override: 91.1%; descent-override: 24.8%; line-gap-override: 0%;
+  src: local("Arial"), local("ArialMT"), local("Roboto"), local("Roboto-Regular"), local("Liberation Sans"), local("LiberationSans"), local("Helvetica"); }
+@font-face { font-family: "Karla Respaldo"; font-weight: 600 900; size-adjust: 95.1%; ascent-override: 96.7%; descent-override: 26.3%; line-gap-override: 0%;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"), local("Liberation Sans Bold"), local("LiberationSans-Bold"), local("Helvetica Bold"); }
 :root {
   --night: #121110;
   --night-2: #1b1917;
@@ -9,8 +21,8 @@
   --brass-2: #dcb373;
   --line: rgba(236, 228, 214, 0.12);
 
-  --display: "Oswald", "Arial Narrow", sans-serif;
-  --font: "Karla", system-ui, sans-serif;
+  --display: "Oswald", "Oswald Respaldo", sans-serif;
+  --font: "Karla", "Karla Respaldo", system-ui, sans-serif;
   --gutter: 20px;
   --max: 1180px;
   --radius: 10px;
