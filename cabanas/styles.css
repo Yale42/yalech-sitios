@@ -1,4 +1,12 @@
 /* Casa Niebla · sitio de ejemplo (3 páginas: inicio, cabañas y reservar) */
+/* Letras de respaldo mientras llegan las del diseño: Arial (o Roboto en Android) con el ancho y el alto de renglón
+   medidos de cada letra. Así los títulos y párrafos no cambian de renglones (ni brinca la página) al llegar la letra. */
+@font-face { font-family: "Cormorant Garamond Respaldo"; font-weight: 1 599; size-adjust: 85.1%; ascent-override: 108.1%; descent-override: 34.1%; line-gap-override: 0%;
+  src: local("Arial"), local("ArialMT"), local("Roboto"), local("Roboto-Regular"), local("Liberation Sans"), local("LiberationSans"), local("Helvetica"); }
+@font-face { font-family: "Jost Respaldo"; font-weight: 600 1000; size-adjust: 91.3%; ascent-override: 117.2%; descent-override: 41.6%; line-gap-override: 0%;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"), local("Liberation Sans Bold"), local("LiberationSans-Bold"), local("Helvetica Bold"); }
+@font-face { font-family: "Jost Respaldo"; font-weight: 1 599; size-adjust: 94.4%; ascent-override: 113.4%; descent-override: 40.3%; line-gap-override: 0%;
+  src: local("Arial"), local("ArialMT"), local("Roboto"), local("Roboto-Regular"), local("Liberation Sans"), local("LiberationSans"), local("Helvetica"); }
 :root {
   --fog: #ece7de;
   --fog-2: #e0d9cc;
@@ -12,8 +20,8 @@
   --amber-dark: #b8702a;
   --moss: #4f5a3c;
 
-  --serif: "Cormorant Garamond", Georgia, serif;
-  --font: "Jost", system-ui, sans-serif;
+  --serif: "Cormorant Garamond", "Cormorant Garamond Respaldo", Georgia, serif;
+  --font: "Jost", "Jost Respaldo", system-ui, sans-serif;
   --gutter: 20px;
   --max: 1160px;
   --radius: 6px;

@@ -1,4 +1,14 @@
 /* Estudio Prana · yoga y pilates: verde bosque, arena y terracota. Ilustrado con CSS y SVG: no usa fotos. */
+/* Letras de respaldo mientras llegan las del diseño: Arial (o Roboto en Android) con el ancho y el alto de renglón
+   medidos de cada letra. Así los títulos y párrafos no cambian de renglones (ni brinca la página) al llegar la letra. */
+@font-face { font-family: "Fraunces Respaldo"; font-weight: 600 1000; size-adjust: 83.9%; ascent-override: 116.8%; descent-override: 31%; line-gap-override: 0%;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"), local("Liberation Sans Bold"), local("LiberationSans-Bold"), local("Helvetica Bold"); }
+@font-face { font-family: "Fraunces Respaldo"; font-weight: 1 599; size-adjust: 87.6%; ascent-override: 111.8%; descent-override: 29.7%; line-gap-override: 0%;
+  src: local("Arial"), local("ArialMT"), local("Roboto"), local("Roboto-Regular"), local("Liberation Sans"), local("LiberationSans"), local("Helvetica"); }
+@font-face { font-family: "Outfit Respaldo"; font-weight: 600 1000; size-adjust: 95%; ascent-override: 105.3%; descent-override: 27.4%; line-gap-override: 0%;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"), local("Liberation Sans Bold"), local("LiberationSans-Bold"), local("Helvetica Bold"); }
+@font-face { font-family: "Outfit Respaldo"; font-weight: 1 599; size-adjust: 97.7%; ascent-override: 102.3%; descent-override: 26.6%; line-gap-override: 0%;
+  src: local("Arial"), local("ArialMT"), local("Roboto"), local("Roboto-Regular"), local("Liberation Sans"), local("LiberationSans"), local("Helvetica"); }
 :root {
   --bg: #f7f2eb;
   --paper: #fffdf9;
@@ -10,8 +20,8 @@
   --text: #24302a;
   --muted: #6b6f68;
   --line: rgba(31, 54, 41, 0.12);
-  --display: "Fraunces", Georgia, serif;
-  --sans: "Outfit", system-ui, sans-serif;
+  --display: "Fraunces", "Fraunces Respaldo", Georgia, serif;
+  --sans: "Outfit", "Outfit Respaldo", system-ui, sans-serif;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --r: 24px;
 }
