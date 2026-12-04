@@ -179,9 +179,12 @@ const tests = [
     ({ ok: c.length === 5 && c.filter(x => x.pasada).length === 2 && llena.libres === 0 && c[0].hora === '07:00', info: c.map(x => x.hora + ' ' + x.tipo + (x.pasada ? ' (pasó)' : '') + ' ' + x.libres).join(' | ') })`],
   ['yoga/horario.html?primera=1', 'Yoga: domingo cerrado; filtro por tipo; apartar lleva día, hora y «primera clase»', `
     const dom = [...document.querySelectorAll('[data-dia]')].find(b => b.disabled); const domTxt = dom?.textContent || '';
-    const mar = [...document.querySelectorAll('[data-dia]')].find(b => !b.disabled && b.dataset.dia !== '0'); mar.click();
-    document.querySelector('[data-tipo="Pilates mat"]').click(); const tipos = [...document.querySelectorAll('.cls h3')].map(h => h.firstChild.textContent);
-    const btn = document.querySelector('.cls:not(.is-past) [data-apartar]'); btn.click(); const m = __opened[0] || '';
+    // data-dia es la posición en la lista (0 = hoy), no el día de la semana: se busca el primer día abierto con Pilates por venir
+    document.querySelector('[data-tipo="Pilates mat"]').click();
+    const visibles = () => [...document.querySelectorAll('.cls')].filter(c => c.checkVisibility());
+    [...document.querySelectorAll('[data-dia]')].filter(b => !b.disabled).find(b => { b.click(); return visibles().some(c => !c.classList.contains('is-past')); });
+    const tipos = visibles().map(c => c.querySelector('h3').firstChild.textContent);
+    const btn = visibles().find(c => !c.classList.contains('is-past'))?.querySelector('[data-apartar]'); btn?.click(); const m = __opened[0] || '';
     ({ ok: domTxt.includes('Cerrado') && document.querySelector('[data-primera]').checked && tipos.length > 0 && tipos.every(t => t === 'Pilates mat') && m.includes('Pilates mat con Mariel') && m.includes('primera clase'), info: m.split('text=')[1]?.replace(/\\n/g, ' | ') })`],
   // ---------- Portada ----------
   ['index.html', 'Portada: 8 sitios en 2 carruseles (4 y 4)', `
