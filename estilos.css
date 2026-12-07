@@ -1,3 +1,10 @@
+/* Letras de respaldo mientras llegan las del diseño: Arial (o Roboto en Android) con el ancho y el alto de renglón
+   medidos de cada letra. Así los títulos y párrafos no cambian de renglones (ni brinca la página) al llegar la letra.
+   Se calculan con herramientas/respaldo.mjs del repo yalech-web-link-in-bio. */
+@font-face { font-family: "Schibsted Grotesk Respaldo"; font-weight: 600 1000; size-adjust: 102%; ascent-override: 96.1%; descent-override: 25.5%; line-gap-override: 0%;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"), local("Liberation Sans Bold"), local("LiberationSans-Bold"), local("Helvetica Bold"); }
+@font-face { font-family: "Schibsted Grotesk Respaldo"; font-weight: 1 599; size-adjust: 103.75%; ascent-override: 94.4%; descent-override: 25.2%; line-gap-override: 0%;
+  src: local("Arial"), local("ArialMT"), local("Roboto"), local("Roboto-Regular"), local("Liberation Sans"), local("LiberationSans"), local("Helvetica"); }
 :root {
   --bg: #f5f0e8;
   --paper: #ebe4d8;
@@ -7,7 +14,7 @@
   --amber: #f2a65a;
   --amber-text: #9a5113;
 
-  --font: "Schibsted Grotesk", system-ui, sans-serif;
+  --font: "Schibsted Grotesk", "Schibsted Grotesk Respaldo", system-ui, sans-serif;
   --tracking: -0.03em;
 
   /* Tamaño del celular de muestra */
@@ -125,7 +132,7 @@ body {
   font-size: 0.72rem;
   font-weight: 700;
 }
-.how strong { color: var(--ink); font-weight: 600; }
+.how strong { color: var(--ink); font-weight: 600; white-space: nowrap; } /* etiquetas cortas: nunca se parten en dos renglones */
 
 /* ¿No sabes cuál? → abre el cotizador */
 .help { margin-top: 18px; font-size: 0.95rem; color: var(--muted); animation: rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.55s both; }
