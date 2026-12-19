@@ -182,7 +182,8 @@ const tests = [
     // data-dia es la posición en la lista (0 = hoy), no el día de la semana: se busca el primer día abierto con Pilates por venir
     document.querySelector('[data-tipo="Pilates mat"]').click();
     const visibles = () => [...document.querySelectorAll('.cls')].filter(c => c.checkVisibility());
-    [...document.querySelectorAll('[data-dia]')].filter(b => !b.disabled).find(b => { b.click(); return visibles().some(c => !c.classList.contains('is-past')); });
+    // Los botones se vuelven a dibujar con cada clic: se buscan de nuevo cada vez (el sábado no hay Pilates y hay que seguir)
+    for (let i = 0; i < document.querySelectorAll('[data-dia]').length; i++) { const b = document.querySelectorAll('[data-dia]')[i]; if (b.disabled) continue; b.click(); if (visibles().some(c => !c.classList.contains('is-past'))) break; }
     const tipos = visibles().map(c => c.querySelector('h3').firstChild.textContent);
     const btn = visibles().find(c => !c.classList.contains('is-past'))?.querySelector('[data-apartar]'); btn?.click(); const m = __opened[0] || '';
     ({ ok: domTxt.includes('Cerrado') && document.querySelector('[data-primera]').checked && tipos.length > 0 && tipos.every(t => t === 'Pilates mat') && m.includes('Pilates mat con Mariel') && m.includes('primera clase'), info: m.split('text=')[1]?.replace(/\\n/g, ' | ') })`],

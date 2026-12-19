@@ -10,6 +10,8 @@
 //   data-para     → a quién le llegarían los mensajes. «cliente» = cada cliente del sistema.
 //   data-volver   → portada de ese servicio (por omisión ../).
 // Atrapa enlaces <a href="https://wa.me/…">, tel: y mailto:, y también window.open hacia wa.me.
+// También los enlaces href="#" que en un cliente real irían a otra página (Instagram, boletos, tienda…), para que
+// no se queden sin hacer nada; menos el logo, que sube al inicio, y los que la página ya maneja con su propio JS.
 // Los formularios pueden llamar a window.muestra.whatsapp(mensaje).
 //
 // Para un cliente real: borra esa línea <script> y todo vuelve a abrir WhatsApp de verdad.
@@ -92,6 +94,9 @@
     if (modo === 'tel') {
       titulo.textContent = 'Aquí se haría la llamada';
       nota.textContent = `En ${TXT[1]}, este botón marca directo al teléfono ${de(para)}. Este es un ejemplo, por eso no llama.`;
+    } else if (modo === 'enlace') {
+      titulo.textContent = mensaje ? `Aquí se abriría «${mensaje}»` : 'Aquí se abriría este enlace';
+      nota.textContent = `En ${TXT[1]}, este enlace lleva a la página de verdad (Instagram, la tienda, los boletos…). Este es un ejemplo, por eso no abre nada.`;
     } else if (modo === 'mail') {
       titulo.textContent = 'Aquí se escribiría un correo';
       nota.textContent = `En ${TXT[1]}, este botón abre el correo con la dirección ${de(para)} ya puesta. Este es un ejemplo, por eso no se abre.`;
@@ -128,6 +133,18 @@
     else if (href.startsWith('mailto:')) { e.preventDefault(); abrir('mail'); }
     else if (esWA(href)) { e.preventDefault(); abrirWA(href); }
   }, true);
+
+  // Enlaces de relleno (href="#"): al final de todo (en window) para dejar pasar a los que la página ya maneja
+  const nombreEnlace = a => {
+    const t = s => String(s || '').replace(/\s+/g, ' ').trim();
+    const n = t(a.getAttribute('aria-label')) || t(a.querySelector('strong')?.textContent) || t(a.querySelector('span')?.textContent) || t(a.textContent);
+    return n.length <= 60 ? n.replace(/\s*→$/, '') : '';
+  };
+  addEventListener('click', e => {
+    const a = e.target.closest?.('a[href="#"]');
+    if (!a || e.defaultPrevented || dlg.contains(a) || a.matches('.logo') || a.closest('header')) return;
+    e.preventDefault(); abrir('enlace', nombreEnlace(a));
+  });
 
   // Los ejemplos que arman el mensaje con JS lo abren con window.open
   const abrirVentana = window.open.bind(window);
