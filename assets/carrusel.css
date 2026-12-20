@@ -33,10 +33,13 @@
 .rail-dots button.is-on { width: 22px; background: var(--rail-ink, #0e0f10); }
 .rail-count { font-size: 0.8rem; font-weight: 600; color: var(--rail-count, rgba(0, 0, 0, 0.55)); font-variant-numeric: tabular-nums; }
 
-/* La «probadita»: los elementos se asoman hacia la izquierda y regresan */
-.is-nudging > * > * { animation: rail-nudge 1.5s cubic-bezier(0.45, 0, 0.2, 1); }
+/* La «probadita»: las tarjetas se asoman hacia la izquierda y regresan. Se mueve la tarjeta completa, no lo de adentro:
+   si no, la etiqueta «Nueva» brincaba sobre el título y las tarjetas que recortan su contenido cortaban el texto.
+   Mientras dura, sin imán de scroll, para que no pelee con el movimiento. */
+.rail .is-nudging { scroll-snap-type: none; }
+.rail .is-nudging > * { animation: rail-nudge 1.5s cubic-bezier(0.45, 0, 0.2, 1); }
 @keyframes rail-nudge { 35% { translate: -56px 0; } 60% { translate: -56px 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .rail-btn--next, .is-nudging > * > * { animation: none; }
+  .rail-btn--next, .rail .is-nudging > * { animation: none; }
 }
