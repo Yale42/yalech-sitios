@@ -77,6 +77,11 @@ const tests = [
     set('#llegada','${next(1)}'); const d = new Date('${next(1)}T12:00'); d.setDate(d.getDate()+1); set('#salida', d.toISOString().slice(0,10));
     set('#huespedes','5'); check('[name=cabana][value=ocote]'); set('#nombre','Eva'); submit('#reserva-form');
     ({ ok: __opened.length === 0 && vis('.form-error'), info: txt('.form-error') })`],
+  ['cabanas/reservar.html', 'Cambiar a 3 huéspedes pasa de Neblina a Ocote; volver a Neblina avisa y esconde el total', `
+    set('#llegada','${next(1)}'); set('#salida','${plus(next(1), 2)}'); check('[name=cabana][value=neblina]'); set('#huespedes','3');
+    const auto = document.querySelector('[name=cabana]:checked')?.value; check('[name=cabana][value=neblina]');
+    const atenuada = document.querySelector('[name=cabana][value=neblina]').closest('label').classList.contains('no-cabe');
+    ({ ok: auto === 'ocote' && atenuada && vis('.form-error') && !vis('.summary .total') && txt('.form-error').includes('Ocote o Roble'), info: 'auto=' + auto + ' · ' + txt('.form-error') })`],
   [`cabanas/reservar.html?llegada=${next(5)}&salida=${plus(next(5), 2)}&huespedes=5`, 'Desde el buscador: llena fechas y elige la cabaña que cabe (Roble para 5)', `
     ({ ok: document.querySelector('#llegada').value === '${next(5)}' && document.querySelector('[name=cabana]:checked')?.value === 'roble', info: 'cabaña=' + document.querySelector('[name=cabana]:checked')?.value + ' total=' + txt('[data-sum=total]') })`],
   ['cabanas/reservar.html', 'Reserva completa abre WhatsApp con total', `
@@ -170,6 +175,10 @@ const tests = [
     const uno = document.querySelectorAll('.group').length; document.querySelector('[data-f=modo][data-v=""]').click();
     const lleno = document.querySelector('[data-grupo=a3] [data-apartar]'); const t = lleno.textContent; lleno.click(); const m = __opened[0] || '';
     ({ ok: b1 === 3 && uno === 1 && t === 'Anotarme en lista de espera' && m.includes('lista de espera') && m.includes('B1 · Adultos · Presencial'), info: b1 + ' grupos B1 · ' + m.split('text=')[1]?.replace(/\\n/g, ' | ') })`],
+  ['academia/grupos.html', 'Inglés: las fechas de inicio se calculan solas y ninguna cae en Navidad ni Año Nuevo', `
+    const r = ['2026-12-22', '2026-12-28', '2027-06-01'].map(f => GRUPOS.filter(g => g.empieza !== undefined).map(g => inicioTxt(g, new Date(f + 'T10:00'))));
+    const todas = r.flat(); const hoy = [...document.querySelectorAll('.fa-flag')].map(i => i.parentElement.textContent.trim());
+    ({ ok: todas.every(t => /^Empieza el \\S+ \\d+ de \\S+$/.test(t)) && !todas.some(t => / (24|25|31) de diciembre| 1 de enero/.test(t)) && r[2][0] === 'Empieza el lunes 7 de junio' && hoy.every(t => !t.includes('undefined')), info: r[0].join(' | ') })`],
   ['academia/grupos.html?nivel=<script>', 'Inglés: un enlace alterado no rompe la página (muestra todos)', `
     ({ ok: document.querySelectorAll('.group').length === 10 && document.querySelector('[data-nivel]').value === '', info: document.querySelectorAll('.group').length + ' grupos' })`],
   // ---------- Estudio de yoga ----------

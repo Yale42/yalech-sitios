@@ -10,14 +10,15 @@ const CLASES = [
   { dias: [1, 3], hora: '13:30', min: 30, tipo: 'Meditación', nivel: 'Todos', maestra: 'Ana Paula', ocupados: [3, 5] },
   { dias: [1, 2, 3, 4], hora: '18:30', min: 60, tipo: 'Vinyasa', nivel: 'Todos', maestra: 'Ana Paula', ocupados: [12, 11, 10, 12] },
   { dias: [1, 3, 5], hora: '19:00', min: 50, tipo: 'Pilates mat', nivel: 'Intermedio', maestra: 'Mariel', ocupados: [8, 12, 6] },
-  { dias: [2, 4], hora: '20:00', min: 75, tipo: 'Yin y restaurativa', nivel: 'Todos', maestra: 'Lucía', ocupados: [7, 9] },
+  { dias: [2, 4], hora: '19:45', min: 75, tipo: 'Yin y restaurativa', nivel: 'Todos', maestra: 'Lucía', ocupados: [7, 9] },
   { dias: [6], hora: '09:00', min: 75, tipo: 'Vinyasa', nivel: 'Todos', maestra: 'Ana Paula', ocupados: [11] },
   { dias: [6], hora: '11:00', min: 60, tipo: 'Hatha', nivel: 'Principiante', maestra: 'Lucía', ocupados: [6] },
 ];
 const TIPOS = [...new Set(CLASES.map(c => c.tipo))];
 
 const abrirWA = msg => window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
-const hora12 = hhmm => { const [h, m] = hhmm.split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; };
+// 24 horas, como el horario del pie de página (7:00 – 21:00)
+const hora = hhmm => hhmm.replace(/^0/, '');
 
 // Menú en celular
 // ---------- Menú del celular (igual en los 8 sitios) ----------
@@ -95,14 +96,14 @@ if (lista) {
     document.querySelector('[data-semana]').innerHTML = semana.map((d, i) => {
       const n = clasesDel(d).filter(c => !c.pasada).length;
       return `<button type="button" class="day${d === dia ? ' is-on' : ''}" data-dia="${i}" ${d.getDay() === 0 ? 'disabled' : ''}>
-        <small>${i === 0 ? 'Hoy' : i === 1 ? 'Mañana' : d.toLocaleDateString('es-MX', { weekday: 'short' }).replace('.', '')}</small><b>${d.getDate()}</b><span class="n">${d.getDay() === 0 ? 'Cerrado' : n + (n === 1 ? ' clase' : ' clases')}</span></button>`;
+        <small>${i === 0 ? 'Hoy' : i === 1 ? 'Mañana' : d.toLocaleDateString('es-MX', { weekday: 'short' }).replace('.', '')}</small><b>${d.getDate()}</b><span class="n">${d.getDay() === 0 ? 'Cerrado' : i === 0 ? (n ? (n === 1 ? 'queda 1' : `quedan ${n}`) : 'ya no hay') : n + (n === 1 ? ' clase' : ' clases')}</span></button>`;
     }).join('');
     document.querySelector('[data-tipos]').innerHTML = ['', ...TIPOS].map(t => `<button type="button" class="kind${t === tipo ? ' is-on' : ''}" data-tipo="${t}">${t || 'Todas'}</button>`).join('');
     const ver = clasesDel(dia).filter(c => !tipo || c.tipo === tipo);
     lista.innerHTML = ver.length ? ver.map((c, n) => {
       const estado = c.pasada ? ' is-past' : c.libres === 0 ? ' is-full' : c.libres <= 2 ? ' is-low' : '';
       return `<li class="cls${estado}">
-        <time>${hora12(c.hora).replace(/ (am|pm)$/, '')}<small>${hora12(c.hora).slice(-2)} · ${c.min} min</small></time>
+        <time>${hora(c.hora)}<small>${c.min} min</small></time>
         <h3>${c.tipo}<span class="lvl">${c.nivel}</span></h3>
         <p class="meta">Con ${c.maestra}</p>
         <p class="spots"><span class="mini"><span style="width:${(c.ocupados / CUPO) * 100}%"></span></span>${c.pasada ? 'Ya pasó' : c.libres === 0 ? 'Llena' : c.libres === 1 ? 'Queda 1 lugar' : `Quedan ${c.libres} lugares`}</p>
@@ -123,7 +124,7 @@ if (lista) {
       abrirWA([
         c.libres ? `Hola, quiero apartar mi lugar en Prana 🧘` : `Hola, la clase está llena: avísenme si se libera un lugar 🙏`,
         `${c.tipo} con ${c.maestra}`,
-        `${largo(dia)}, ${hora12(c.hora)}`,
+        `${largo(dia)}, ${hora(c.hora)}`,
         primera.checked ? 'Es mi primera clase (gratis).' : '',
       ].filter(Boolean).join('\n'));
     }

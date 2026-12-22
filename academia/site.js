@@ -1,18 +1,29 @@
 // Puente English · funciones compartidas por las 3 páginas.
 const WHATSAPP = '520000000000';
 const CUPO = 8;
+// «Empieza el lunes 28 de diciembre», o el texto fijo si el grupo ya empezó
+const inicioTxt = (g, hoy = new Date()) => {
+  if (g.inicio) return g.inicio;
+  const d = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + 3, 12);
+  d.setDate(d.getDate() + (g.empieza - d.getDay() + 7) % 7);
+  // Ningún grupo empieza en Nochebuena, Navidad, fin de año ni Año Nuevo: se pasa a la semana siguiente
+  while (['12-24', '12-25', '12-31', '01-01'].includes(`${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`)) d.setDate(d.getDate() + 7);
+  return 'Empieza el ' + d.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '');
+};
 // Grupos: nivel, edad, modalidad, días, hora y cuántos lugares están ocupados
+// empieza: día de la semana de la primera clase (0 = domingo). La fecha se calcula sola
+// (el siguiente de ese día, con al menos 3 días para inscribirse), así nunca se queda vieja.
 const GRUPOS = [
   { id: 'k1', nivel: 'A1', edad: 'Niños', modo: 'Presencial', dias: 'Lun y mié', hora: '16:00 – 17:00', ocupados: 6, inicio: 'Ya empezó · puedes entrar' },
   { id: 'k2', nivel: 'A2', edad: 'Niños', modo: 'Presencial', dias: 'Mar y jue', hora: '17:00 – 18:00', ocupados: 8, inicio: 'Ya empezó' },
-  { id: 't1', nivel: 'A2', edad: 'Adolescentes', modo: 'Presencial', dias: 'Lun y mié', hora: '18:00 – 19:30', ocupados: 5, inicio: 'Empieza el 1 de diciembre' },
-  { id: 't2', nivel: 'B1', edad: 'Adolescentes', modo: 'En línea', dias: 'Mar y jue', hora: '19:00 – 20:30', ocupados: 7, inicio: 'Empieza el 1 de diciembre' },
-  { id: 'a1', nivel: 'A1', edad: 'Adultos', modo: 'Presencial', dias: 'Sábados', hora: '9:00 – 12:00', ocupados: 3, inicio: 'Empieza el 6 de diciembre' },
-  { id: 'a2', nivel: 'A2', edad: 'Adultos', modo: 'En línea', dias: 'Lun, mié y vie', hora: '7:00 – 8:00', ocupados: 6, inicio: 'Empieza el 1 de diciembre' },
+  { id: 't1', nivel: 'A2', edad: 'Adolescentes', modo: 'Presencial', dias: 'Lun y mié', hora: '18:00 – 19:30', ocupados: 5, empieza: 1 },
+  { id: 't2', nivel: 'B1', edad: 'Adolescentes', modo: 'En línea', dias: 'Mar y jue', hora: '19:00 – 20:30', ocupados: 7, empieza: 2 },
+  { id: 'a1', nivel: 'A1', edad: 'Adultos', modo: 'Presencial', dias: 'Sábados', hora: '9:00 – 12:00', ocupados: 3, empieza: 6 },
+  { id: 'a2', nivel: 'A2', edad: 'Adultos', modo: 'En línea', dias: 'Lun, mié y vie', hora: '7:00 – 8:00', ocupados: 6, empieza: 1 },
   { id: 'a3', nivel: 'B1', edad: 'Adultos', modo: 'Presencial', dias: 'Mar y jue', hora: '19:30 – 21:00', ocupados: 8, inicio: 'Ya empezó' },
-  { id: 'a4', nivel: 'B1', edad: 'Adultos', modo: 'En línea', dias: 'Lun y mié', hora: '20:00 – 21:30', ocupados: 4, inicio: 'Empieza el 1 de diciembre' },
-  { id: 'a5', nivel: 'B2', edad: 'Adultos', modo: 'En línea', dias: 'Mar y jue', hora: '7:00 – 8:30', ocupados: 2, inicio: 'Empieza el 2 de diciembre' },
-  { id: 'a6', nivel: 'C1', edad: 'Adultos', modo: 'Presencial', dias: 'Viernes', hora: '18:00 – 21:00', ocupados: 5, inicio: 'Empieza el 5 de diciembre' },
+  { id: 'a4', nivel: 'B1', edad: 'Adultos', modo: 'En línea', dias: 'Lun y mié', hora: '20:00 – 21:30', ocupados: 4, empieza: 1 },
+  { id: 'a5', nivel: 'B2', edad: 'Adultos', modo: 'En línea', dias: 'Mar y jue', hora: '7:00 – 8:30', ocupados: 2, empieza: 2 },
+  { id: 'a6', nivel: 'C1', edad: 'Adultos', modo: 'Presencial', dias: 'Viernes', hora: '18:00 – 21:00', ocupados: 5, empieza: 5 },
 ];
 // Examen: pregunta (con ___ donde va la respuesta), opciones y cuál es la buena (índice). De fácil a difícil.
 const PREGUNTAS = [
@@ -156,7 +167,7 @@ if (lista) {
       const libres = Math.max(CUPO - g.ocupados, 0);
       return `<li class="group" data-grupo="${g.id}">
         <div class="group-top"><span class="lv">${g.nivel}</span><div><h3>${g.edad}</h3><small>${g.modo === 'En línea' ? '<i class="fa-solid fa-video"></i>' : '<i class="fa-solid fa-school"></i>'} ${g.modo}</small></div></div>
-        <ul><li><i class="fa-regular fa-calendar"></i> ${g.dias}</li><li><i class="fa-regular fa-clock"></i> ${g.hora}</li><li><i class="fa-solid fa-flag"></i> ${g.inicio}</li></ul>
+        <ul><li><i class="fa-regular fa-calendar"></i> ${g.dias}</li><li><i class="fa-regular fa-clock"></i> ${g.hora}</li><li><i class="fa-solid fa-flag"></i> ${inicioTxt(g)}</li></ul>
         <div class="seats" aria-hidden="true">${Array.from({ length: CUPO }, (_, n) => `<i class="${n < g.ocupados ? '' : 'free'}"></i>`).join('')}</div>
         <p class="seats-txt${libres === 0 ? ' is-full' : libres <= 2 ? ' is-low' : ''}">${libres === 0 ? 'Lleno' : libres === 1 ? '¡Queda 1 lugar!' : `Quedan ${libres} lugares`}</p>
         <button type="button" class="btn ${libres ? 'btn--accent' : 'btn--line'} btn--block" data-apartar="${g.id}">${libres ? 'Apartar mi lugar' : 'Anotarme en lista de espera'}</button>
@@ -171,7 +182,7 @@ if (lista) {
     if (a) {
       const g = GRUPOS.find(x => x.id === a.dataset.apartar);
       const lleno = g.ocupados >= CUPO;
-      abrirWA(`Hola, quiero ${lleno ? 'anotarme en la lista de espera del' : 'apartar un lugar en el'} grupo de inglés:\n${g.nivel} · ${g.edad} · ${g.modo}\n${g.dias}, ${g.hora}\n${g.inicio}`);
+      abrirWA(`Hola, quiero ${lleno ? 'anotarme en la lista de espera del' : 'apartar un lugar en el'} grupo de inglés:\n${g.nivel} · ${g.edad} · ${g.modo}\n${g.dias}, ${g.hora}\n${inicioTxt(g)}`);
     }
   });
   sel.addEventListener('change', pintar);

@@ -66,10 +66,11 @@ if (drawer) {
 
 // Día de hoy en la tabla de horarios y «Abierto ahora»
 document.querySelector(`.hours tr[data-day="${new Date().getDay()}"]`)?.classList.add('is-today');
-const hora = h => `${((Math.floor(h) + 11) % 12) + 1} ${h < 12 ? 'am' : 'pm'}`;
+// Mismo formato de 24 horas que la tabla de horarios (9:00 – 20:00)
+const hora = h => `${Math.floor(h)}:${String(Math.round(h % 1 * 60)).padStart(2, '0')}`;
 const estado = (d = new Date()) => {
   const r = HORARIO[d.getDay()], h = d.getHours() + d.getMinutes() / 60;
-  if (h >= r[0] && h < r[1]) return { abierto: true, texto: `Abierto ahora · cierra ${hora(r[1])}` };
+  if (h >= r[0] && h < r[1]) return { abierto: true, texto: `Abierto ahora · cierra a las ${hora(r[1])}` };
   return { abierto: false, texto: 'Consultorio cerrado · urgencias 24 h' };
 };
 const pintarEstado = () => document.querySelectorAll('[data-abierto]').forEach(el => {
@@ -150,6 +151,11 @@ const form = document.querySelector('#cita-form');
 if (form) {
   form.fecha.min = hoyISO();
   form.fecha.value = hoyISO();
+  // Si hoy ya cerró el consultorio se sugiere mañana; si ya pasó la mañana, la tarde
+  const hAhora = () => { const a = new Date(); return a.getHours() + a.getMinutes() / 60; };
+  const yaCerro = () => hAhora() >= HORARIO[new Date().getDay()][1];
+  if (yaCerro()) { const m = new Date(); m.setDate(m.getDate() + 1); form.fecha.value = iso(m); }
+  else if (hAhora() >= 14) form.querySelector('[name=turno][value="Tarde"]').checked = true;
   const m = new URLSearchParams(location.search).get('m');
   const opcion = [...form.motivo.options].find(o => o.value === m);
   if (opcion) opcion.selected = true;
@@ -160,7 +166,9 @@ if (form) {
     const dia = new Date(d.fecha + 'T12:00');
     const falla = !d.dueno.trim() ? 'Escribe tu nombre.' : !d.mascota.trim() ? '¿Cómo se llama tu mascota?'
       : !/^\d{4}-\d{2}-\d{2}$/.test(d.fecha) || d.fecha < hoyISO() ? 'Elige un día a partir de hoy.'
-      : dia.getDay() === 0 && d.turno === 'Tarde' ? 'Los domingos solo abrimos en la mañana.' : '';
+      : dia.getDay() === 0 && d.turno === 'Tarde' ? 'Los domingos solo abrimos en la mañana.'
+      : d.fecha === hoyISO() && yaCerro() ? 'Hoy ya cerramos el consultorio: elige otro día. Si es urgencia, llámanos.'
+      : d.fecha === hoyISO() && d.turno === 'Mañana' && hAhora() >= 14 ? 'La mañana de hoy ya pasó: elige la tarde u otro día.' : '';
     error.textContent = falla;
     error.hidden = !falla;
     if (falla) return form.querySelector(!d.dueno.trim() ? '[name=dueno]' : !d.mascota.trim() ? '[name=mascota]' : falla.startsWith('Elige') ? '[name=fecha]' : '[name=turno]')?.focus();
