@@ -115,10 +115,22 @@ if (form) {
     return { c, noches, finde, total };
   };
 
+  const radios = [...form.querySelectorAll('[name="cabana"]')];
+  // Al cambiar huéspedes, si la cabaña elegida ya no alcanza, se elige la más chica donde quepan
+  huespedes.addEventListener('change', () => {
+    const g = +huespedes.value;
+    const actual = radios.find(r => r.checked);
+    if (actual && CABANAS[actual.value].max >= g) return;
+    const cabe = radios.find(r => CABANAS[r.value].max >= g);
+    if (cabe) cabe.checked = true;
+  });
+
   const pintar = () => {
     const r = calcular();
     const g = +huespedes.value;
     error.hidden = true;
+    radios.forEach(x => x.closest('label').classList.toggle('no-cabe', CABANAS[x.value].max < g));
+    summary.classList.remove('no-cabe');
     if (!r) {
       $('[data-sum="detalle"]', summary).hidden = true;
       $('[data-sum="vacio"]', summary).hidden = false;
@@ -132,8 +144,11 @@ if (form) {
     $('[data-sum="total"]', summary).textContent = pesos(r.total);
     $('[data-sum="anticipo"]', summary).textContent = pesos(Math.round(r.total / 2));
     if (g > r.c.max) {
-      error.textContent = `La cabaña ${r.c.nombre} es para máximo ${r.c.max} personas.`;
+      // Sin total a la vista: no parece que se pueda reservar así
+      const otras = Object.values(CABANAS).filter(c => c.max >= g).map(c => c.nombre);
+      error.textContent = `La cabaña ${r.c.nombre} es para máximo ${r.c.max} personas.` + (otras.length ? ` Para ${g}, elige ${otras.join(' o ')}.` : '');
       error.hidden = false;
+      summary.classList.add('no-cabe');
     }
   };
   form.addEventListener('input', pintar);

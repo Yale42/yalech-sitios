@@ -229,6 +229,7 @@ button { font: inherit; color: inherit; }
 /* ---------- Agenda ---------- */
 .booking { display: grid; gap: 28px; margin-top: 36px; }
 .step { border: 0; min-width: 0; min-inline-size: 0; }
+.booking-steps { display: grid; gap: 32px; }
 .booking > *, .booking-steps { min-width: 0; }
 .step legend { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; font-family: var(--display); font-size: 1.25rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
 .step legend b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--brass); color: var(--night); font-size: 0.9rem; }
@@ -380,7 +381,10 @@ main:not(:has(> .band:last-child)) + .footer { margin-top: 88px; }
   .nav a[aria-current="page"] { box-shadow: 0 2px 0 var(--brass); }
   .gallery { grid-auto-flow: row; grid-template-columns: repeat(5, 1fr); max-width: var(--max); margin-inline: auto; overflow: visible; }
   .booking { grid-template-columns: 1fr 360px; align-items: start; gap: 56px; }
-  .booking-steps { display: grid; gap: 32px; }
+  /* Los 10 días caben en la columna, alineados con las tarjetas */
+  .days { margin-inline: 0; padding-inline: 0; gap: 6px; }
+  .day { flex: 1 1 0; min-width: 0; }
+  .day span { width: auto; }
   .booking-sum { position: sticky; top: 96px; }
 }
 

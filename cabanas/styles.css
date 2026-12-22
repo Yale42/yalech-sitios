@@ -319,6 +319,10 @@ fieldset.field { border: 0; }
 .pick em { font-style: normal; font-size: 0.9rem; white-space: nowrap; }
 .pick input:checked + span { border-color: var(--moss); background: #fff; box-shadow: inset 0 0 0 1px var(--moss); }
 .pick input:focus-visible + span { outline: 2px solid var(--moss); outline-offset: 2px; }
+/* No alcanza para los huéspedes elegidos */
+.pick .no-cabe :is(img, strong, em) { opacity: 0.45; }
+.pick .no-cabe small { color: #a4471c; font-weight: 500; }
+.pick .no-cabe input:checked + span { border-color: #a4471c; box-shadow: inset 0 0 0 1px #a4471c; }
 .check { display: flex; align-items: center; gap: 10px; font-size: 0.98rem; cursor: pointer; }
 .check input { width: 20px; height: 20px; accent-color: var(--moss); }
 
@@ -332,6 +336,7 @@ fieldset.field { border: 0; }
 .summary-empty { margin-top: 12px; line-height: 1.5; color: rgba(246, 242, 235, 0.7); }
 .summary .btn { margin-top: 18px; }
 .form-error { color: #f3b38a; font-size: 0.9rem; line-height: 1.4; margin-top: 12px; }
+.summary.no-cabe .total, .summary.no-cabe .summary-note { display: none; }
 .summary-note { margin-top: 12px; font-size: 0.84rem; line-height: 1.5; color: rgba(246, 242, 235, 0.6); }
 
 .rules { list-style: none; display: grid; gap: 0; margin-top: 20px; border-top: 1px solid var(--line); }
