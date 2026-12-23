@@ -2,6 +2,8 @@
 const WHATSAPP = '520000000000';
 // Horario (0 = domingo). null = cerrado.
 const HORARIO = { 0: null, 1: [10, 20], 2: [10, 20], 3: [10, 20], 4: [10, 20], 5: [10, 20], 6: [9, 18] };
+// Días festivos en que se cierra (mes-día)
+const FESTIVOS = ['01-01', '12-25'];
 const SERVICIOS = {
   corte: { nombre: 'Corte clásico', precio: 250, min: 40 },
   fade: { nombre: 'Fade / degradado', precio: 280, min: 45 },
@@ -20,24 +22,28 @@ const BARBEROS = {
 const $ = (s, el = document) => el.querySelector(s);
 const pesos = n => '$' + n.toLocaleString('es-MX');
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const festivo = d => FESTIVOS.includes(iso(d).slice(5));
+// Horario de una fecha concreta: null si ese día no se abre
+const horarioDe = d => (festivo(d) ? null : HORARIO[d.getDay()]);
 const hhmm = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
 
 // ---------- Abierto / cerrado ----------
 (() => {
   const now = new Date();
-  const hoy = HORARIO[now.getDay()];
+  const hoy = horarioDe(now);
   const h = now.getHours() + now.getMinutes() / 60;
   let texto, abierto = false;
   if (hoy && h >= hoy[0] && h < hoy[1]) { abierto = true; texto = `Abierto · hasta las ${hoy[1]}:00`; }
   else if (hoy && h < hoy[0]) texto = `Cerrado · abrimos a las ${hoy[0]}:00`;
   else {
-    for (let i = 1; i <= 7; i++) {
-      const d = (now.getDay() + i) % 7;
-      if (HORARIO[d]) { texto = `Cerrado · abrimos ${i === 1 ? 'mañana' : ['el domingo', 'el lunes', 'el martes', 'el miércoles', 'el jueves', 'el viernes', 'el sábado'][d]} a las ${HORARIO[d][0]}:00`; break; }
+    for (let i = 1; i <= 8; i++) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+      const r = horarioDe(d);
+      if (r) { texto = `${festivo(now) ? 'Día festivo' : 'Cerrado'} · abrimos ${i === 1 ? 'mañana' : ['el domingo', 'el lunes', 'el martes', 'el miércoles', 'el jueves', 'el viernes', 'el sábado'][d.getDay()]} a las ${r[0]}:00`; break; }
     }
   }
   document.querySelectorAll('[data-status]').forEach(el => { el.textContent = texto; el.classList.toggle('is-closed', !abierto); });
-  document.querySelector(`.hours [data-day="${now.getDay()}"]`)?.classList.add('is-today');
+  document.querySelector(`.hours [data-day="${festivo(now) ? 'festivo' : now.getDay()}"]`)?.classList.add('is-today');
 })();
 
 // ---------- Menú en celular ----------
@@ -109,8 +115,8 @@ if (form) {
   const dias = [];
   for (let i = 0; dias.length < 10 && i < 20; i++) {
     const d = new Date(hoy); d.setDate(hoy.getDate() + i);
-    if (!HORARIO[d.getDay()]) continue;
-    if (i === 0 && hoy.getHours() >= HORARIO[d.getDay()][1] - 1) continue; // hoy ya casi cerramos
+    if (!horarioDe(d)) continue; // domingos y días festivos
+    if (i === 0 && hoy.getHours() >= horarioDe(d)[1] - 1) continue; // hoy ya casi cerramos
     dias.push(d);
   }
   diasBox.innerHTML = dias.map((d, i) => `

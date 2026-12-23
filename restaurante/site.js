@@ -9,24 +9,32 @@ const HORARIO = {
   5: [13, 24],
   6: [13, 24],
 };
+// Días festivos en que se cierra (mes-día)
+const FESTIVOS = ['01-01', '12-25'];
 const WHATSAPP = '520000000000';
 // Fecha local yyyy-mm-dd (no UTC: después de las 18:00 en México, UTC ya es mañana)
 const hoyISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+
+const mesDia = d => `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const festivo = d => FESTIVOS.includes(mesDia(d));
+// Horario de una fecha concreta: null si ese día no se abre
+const horarioDe = d => (festivo(d) ? null : HORARIO[d.getDay()]);
 
 const hora = h => (h === 24 ? '00:00' : `${h}:00`);
 
 // Abierto ahora / cerrado
 function estado() {
   const now = new Date();
-  const hoy = HORARIO[now.getDay()];
+  const hoy = horarioDe(now);
   const h = now.getHours() + now.getMinutes() / 60;
   if (hoy && h >= hoy[0] && h < hoy[1]) return { abierto: true, texto: `Abierto · cierra a las ${hora(hoy[1])}` };
   if (hoy && h < hoy[0]) return { abierto: false, texto: `Cerrado · abre hoy a las ${hora(hoy[0])}` };
-  for (let i = 1; i <= 7; i++) {
-    const d = (now.getDay() + i) % 7;
-    if (HORARIO[d]) {
-      const dia = i === 1 ? 'mañana' : ['el domingo', 'el lunes', 'el martes', 'el miércoles', 'el jueves', 'el viernes', 'el sábado'][d];
-      return { abierto: false, texto: `Cerrado · abre ${dia} a las ${hora(HORARIO[d][0])}` };
+  for (let i = 1; i <= 8; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+    const r = horarioDe(d);
+    if (r) {
+      const dia = i === 1 ? 'mañana' : ['el domingo', 'el lunes', 'el martes', 'el miércoles', 'el jueves', 'el viernes', 'el sábado'][d.getDay()];
+      return { abierto: false, texto: `${festivo(now) ? 'Día festivo' : 'Cerrado'} · abre ${dia} a las ${hora(r[0])}` };
     }
   }
 }
@@ -37,7 +45,7 @@ document.querySelectorAll('[data-status]').forEach(el => {
 });
 
 // Día de hoy en la tabla de horarios
-document.querySelector(`.hours tr[data-day="${new Date().getDay()}"]`)?.classList.add('is-today');
+document.querySelector(`.hours tr[data-day="${festivo(new Date()) ? 'festivo' : new Date().getDay()}"]`)?.classList.add('is-today');
 
 // Menú en celular
 // ---------- Menú del celular (igual en los 8 sitios) ----------
@@ -114,17 +122,20 @@ if (form) {
     ev.preventDefault();
     const d = Object.fromEntries(new FormData(form));
     const error = form.querySelector('#form-error');
-    const dow = new Date(d.fecha + 'T12:00').getDay();
+    const dia0 = new Date(d.fecha + 'T12:00');
+    const r = horarioDe(dia0);
     const [hh, mm] = d.hora.split(':').map(Number);
-    if (!HORARIO[dow] || hh + mm / 60 > HORARIO[dow][1] - 1) {
-      error.textContent = HORARIO[dow]
-        ? `Ese día cerramos a las ${hora(HORARIO[dow][1])}. La última reservación es una hora antes.`
-        : 'Ese día estamos cerrados. Elige otro, por favor.';
+    if (!r || hh + mm / 60 > r[1] - 1) {
+      error.textContent = r
+        ? `Ese día cerramos a las ${hora(r[1])}. La última reservación es una hora antes.`
+        : festivo(dia0)
+          ? `El ${dia0.getDate()} de ${dia0.toLocaleDateString('es-MX', { month: 'long' })} cerramos por día festivo. Elige otro, por favor.`
+          : 'Ese día estamos cerrados. Elige otro, por favor.';
       error.hidden = false;
-      return form.querySelector(HORARIO[dow] ? '[name=hora]' : '[name=fecha]')?.focus();
+      return form.querySelector(r ? '[name=hora]' : '[name=fecha]')?.focus();
     }
     error.hidden = true;
-    const dia =new Date(d.fecha + 'T12:00').toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
+    const dia = dia0.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
     let msg = `Hola, quiero reservar en Comal.\n\nNombre: ${d.nombre}\nDía: ${dia}\nHora: ${d.hora}\nPersonas: ${d.personas}`;
     if (d.nota.trim()) msg += `\nNota: ${d.nota.trim()}`;
     window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');

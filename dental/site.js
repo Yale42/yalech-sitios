@@ -54,7 +54,10 @@ if (drawer) {
 }
 
 // Día de hoy en la tabla de horarios
-document.querySelector(`.hours tr[data-day="${new Date().getDay()}"]`)?.classList.add('is-today');
+// Días festivos en que se cierra (mes-día)
+const FESTIVOS = ['01-01', '12-25'];
+const esFestivo = iso => FESTIVOS.includes(iso.slice(5));
+document.querySelector(`.hours tr[data-day="${esFestivo(hoyISO()) ? 'festivo' : new Date().getDay()}"]`)?.classList.add('is-today');
 
 // Agenda: arma el mensaje y abre WhatsApp (no se envía nada a un servidor)
 const form = document.querySelector('#cita-form');
@@ -73,8 +76,11 @@ if (form) {
     const d = Object.fromEntries(new FormData(form));
     const error = form.querySelector('.form-error');
     const dia = new Date(d.fecha + 'T12:00');
-    if (dia.getDay() === 0) {
-      error.textContent = 'Los domingos no abrimos. Elige otro día, por favor.';
+    const festivo = esFestivo(d.fecha);
+    if (dia.getDay() === 0 || festivo) {
+      error.textContent = festivo
+        ? `El ${dia.getDate()} de ${dia.toLocaleDateString('es-MX', { month: 'long' })} cerramos por día festivo. Elige otro día, por favor.`
+        : 'Los domingos no abrimos. Elige otro día, por favor.';
       error.hidden = false;
       return form.querySelector('[name=fecha]')?.focus();
     }

@@ -2,6 +2,8 @@
 const WHATSAPP = '520000000000';
 // Domingo a sábado: [abre, cierra] en horas
 const HORARIO = [[10, 14], [9, 20], [9, 20], [9, 20], [9, 20], [9, 20], [9, 20]];
+// Días festivos en que cierra el consultorio (mes-día). Urgencias sigue 24 h.
+const FESTIVOS = ['01-01', '12-25'];
 // Calendario de vacunas (orientativo): semanas de edad y qué se aplica. Después del año, refuerzo cada año.
 const VACUNAS = {
   perro: [[6, 'Puppy', 'Parvovirus y moquillo'], [9, 'Múltiple · 1ª dosis', 'Séxtuple'], [12, 'Múltiple · 2ª dosis', 'Refuerzo séxtuple'], [16, 'Rabia', 'Primera dosis'], [52, 'Refuerzo anual', 'Múltiple y rabia']],
@@ -65,11 +67,13 @@ if (drawer) {
 }
 
 // Día de hoy en la tabla de horarios y «Abierto ahora»
-document.querySelector(`.hours tr[data-day="${new Date().getDay()}"]`)?.classList.add('is-today');
 // Mismo formato de 24 horas que la tabla de horarios (9:00 – 20:00)
 const hora = h => `${Math.floor(h)}:${String(Math.round(h % 1 * 60)).padStart(2, '0')}`;
+const festivo = d => FESTIVOS.includes(iso(d).slice(5));
+document.querySelector(`.hours tr[data-day="${festivo(new Date()) ? 'festivo' : new Date().getDay()}"]`)?.classList.add('is-today');
 const estado = (d = new Date()) => {
   const r = HORARIO[d.getDay()], h = d.getHours() + d.getMinutes() / 60;
+  if (festivo(d)) return { abierto: false, texto: 'Día festivo: consultorio cerrado · urgencias 24 h' };
   if (h >= r[0] && h < r[1]) return { abierto: true, texto: `Abierto ahora · cierra a las ${hora(r[1])}` };
   return { abierto: false, texto: 'Consultorio cerrado · urgencias 24 h' };
 };
@@ -154,8 +158,12 @@ if (form) {
   // Si hoy ya cerró el consultorio se sugiere mañana; si ya pasó la mañana, la tarde
   const hAhora = () => { const a = new Date(); return a.getHours() + a.getMinutes() / 60; };
   const yaCerro = () => hAhora() >= HORARIO[new Date().getDay()][1];
-  if (yaCerro()) { const m = new Date(); m.setDate(m.getDate() + 1); form.fecha.value = iso(m); }
-  else if (hAhora() >= 14) form.querySelector('[name=turno][value="Tarde"]').checked = true;
+  if (yaCerro() || festivo(new Date())) {
+    // El siguiente día en que abre el consultorio (se brinca los festivos)
+    const m = new Date(); m.setDate(m.getDate() + 1);
+    while (festivo(m)) m.setDate(m.getDate() + 1);
+    form.fecha.value = iso(m);
+  } else if (hAhora() >= 14) form.querySelector('[name=turno][value="Tarde"]').checked = true;
   const m = new URLSearchParams(location.search).get('m');
   const opcion = [...form.motivo.options].find(o => o.value === m);
   if (opcion) opcion.selected = true;
@@ -166,12 +174,13 @@ if (form) {
     const dia = new Date(d.fecha + 'T12:00');
     const falla = !d.dueno.trim() ? 'Escribe tu nombre.' : !d.mascota.trim() ? '¿Cómo se llama tu mascota?'
       : !/^\d{4}-\d{2}-\d{2}$/.test(d.fecha) || d.fecha < hoyISO() ? 'Elige un día a partir de hoy.'
+      : festivo(dia) ? `El ${dia.getDate()} de ${dia.toLocaleDateString('es-MX', { month: 'long' })} el consultorio cierra por día festivo. Si es urgencia, llámanos: atendemos 24 h.`
       : dia.getDay() === 0 && d.turno === 'Tarde' ? 'Los domingos solo abrimos en la mañana.'
       : d.fecha === hoyISO() && yaCerro() ? 'Hoy ya cerramos el consultorio: elige otro día. Si es urgencia, llámanos.'
       : d.fecha === hoyISO() && d.turno === 'Mañana' && hAhora() >= 14 ? 'La mañana de hoy ya pasó: elige la tarde u otro día.' : '';
     error.textContent = falla;
     error.hidden = !falla;
-    if (falla) return form.querySelector(!d.dueno.trim() ? '[name=dueno]' : !d.mascota.trim() ? '[name=mascota]' : falla.startsWith('Elige') ? '[name=fecha]' : '[name=turno]')?.focus();
+    if (falla) return form.querySelector(!d.dueno.trim() ? '[name=dueno]' : !d.mascota.trim() ? '[name=mascota]' : /^(El|Hoy)/.test(falla) ? '[name=fecha]' : '[name=turno]')?.focus();
     const fechaTxt = dia.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
     let msg = `Hola, quiero agendar una cita en Huellitas 🐾\n\nDueño: ${d.dueno.trim()}\nMascota: ${d.mascota.trim()} (${d.especie})\nMotivo: ${form.motivo.selectedOptions[0].textContent}\nDía: ${fechaTxt}, en la ${d.turno.toLowerCase()}`;
     if (d.nota.trim()) msg += `\nNota: ${d.nota.trim()}`;

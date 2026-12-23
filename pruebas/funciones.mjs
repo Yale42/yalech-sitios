@@ -16,7 +16,13 @@ const send = (method, params = {}, sessionId) => new Promise(res => { const i = 
 
 // Próximas fechas por día de la semana (0=dom), en formato yyyy-mm-dd
 const plus = (iso, n) => { const d = new Date(iso + 'T12:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
-const next = (dow, plusWeeks = 1) => { const d = new Date(); d.setDate(d.getDate() + ((dow - d.getDay() + 7) % 7) + 7 * plusWeeks); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+// Se brinca el 25 de diciembre y el 1 de enero: esos días los negocios cierran
+const next = (dow, plusWeeks = 1) => { const d = new Date(); d.setDate(d.getDate() + ((dow - d.getDay() + 7) % 7) + 7 * plusWeeks); const f = () => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; if (['12-25', '01-01'].includes(f().slice(5))) d.setDate(d.getDate() + 7); return f(); };
+
+// Una prueba puede llevar una fecha y hora (4º dato): la página la toma como «ahora»
+const relojFalso = f => `(() => { const R = Date, dif = new R('${f}') - R.now();
+  class D extends R { constructor(...a) { if (a.length) super(...a); else super(R.now() + dif); } static now() { return R.now() + dif; } }
+  window.Date = D; })();`;
 
 // Helpers que se inyectan en la página
 const HELP = `
@@ -41,7 +47,13 @@ const tests = [
     set('#nombre','Ana'); set('#fecha','${next(0)}'); set('#hora','18:30'); submit('#reservar-form');
     ({ ok: __opened.length === 0 && vis('#form-error'), info: txt('#form-error') })`],
   ['restaurante/visitanos.html', 'Tabla de horarios marca el día de hoy', `
-    const r = document.querySelector('.hours tr.is-today'); ({ ok: !!r && +r.dataset.day === new Date().getDay(), info: r?.textContent.trim() })`],
+    const r = document.querySelector('.hours tr.is-today'); const f = ['12-25', '01-01'].some(x => hoyISO().endsWith(x));
+    ({ ok: !!r && (f ? r.dataset.day === 'festivo' : +r.dataset.day === new Date().getDay()), info: r?.textContent.trim() })`],
+  ['restaurante/visitanos.html', 'Reservar el 25 de diciembre: avisa que es día festivo y no abre WhatsApp', `
+    set('#nombre','Ana'); set('#fecha','2026-12-25'); set('#hora','14:00'); submit('#reservar-form');
+    ({ ok: __opened.length === 0 && txt('#form-error') === 'El 25 de diciembre cerramos por día festivo. Elige otro, por favor.', info: txt('#form-error') })`, '2026-12-20T12:00'],
+  ['restaurante/visitanos.html', 'El 1 de enero (viernes) dice «Día festivo · abre mañana» y marca la fila de festivos', `
+    ({ ok: txt('[data-status]') === 'Día festivo · abre mañana a las 13:00' && document.querySelector('.hours tr.is-today')?.dataset.day === 'festivo', info: txt('[data-status]') })`, '2027-01-01T15:00'],
   ['restaurante/index.html', 'Aviso abierto/cerrado tiene texto real', `
     const t = txt('[data-status]'); ({ ok: /^(Abierto|Cerrado) · /.test(t), info: t })`],
   ['restaurante/index.html', 'Menú de celular abre y cierra', `
@@ -58,6 +70,9 @@ const tests = [
   ['dental/agenda.html', 'Cita en domingo: error y no abre WhatsApp', `
     set('#nombre','Luis'); set('#tel','33'); set('#fecha','${next(0)}'); submit('#cita-form');
     ({ ok: __opened.length === 0 && vis('.form-error'), info: txt('.form-error') })`],
+  ['dental/agenda.html', 'Cita el 1 de enero: avisa que es día festivo', `
+    set('#nombre','Luis'); set('#tel','33'); set('#fecha','2027-01-01'); submit('#cita-form');
+    ({ ok: __opened.length === 0 && txt('.form-error').startsWith('El 1 de enero cerramos por día festivo'), info: txt('.form-error') })`, '2026-12-28T10:00'],
   ['dental/agenda.html', 'Sábado en la tarde: error', `
     set('#nombre','Luis'); set('#tel','33'); set('#fecha','${next(6)}'); check('[name=turno][value=Tarde]'); submit('#cita-form');
     ({ ok: __opened.length === 0 && vis('.form-error'), info: txt('.form-error') })`],
@@ -135,6 +150,11 @@ const tests = [
     const slot = document.querySelector('.slot:not(.is-off) input'); slot.checked = true; slot.dispatchEvent(new Event('change',{bubbles:true}));
     set('[name=nombre]','Luis'); submit('#cita-form');
     const m = __opened[0] || ''; ({ ok: m.includes('Corte + barba ($390)') && m.includes('Barbero: Rodrigo') && m.includes('Hora: ' + slot.value) && m.includes('Nombre: Luis'), info: m.split('text=')[1]?.replace(/\\n/g,' | ') })`],
+  ['barberia/agenda.html', 'El 24 en la noche: los días saltan el 25 (y el domingo) y el 1 de enero', `
+    const v = [...document.querySelectorAll('[name=dia]')].map(i => i.value);
+    ({ ok: v[0] === '2026-12-26' && !v.includes('2026-12-25') && !v.includes('2027-01-01') && !v.includes('2026-12-27') && v.length === 10, info: v.map(x => x.slice(5)).join(' ') })`, '2026-12-24T19:30'],
+  ['barberia/index.html', 'El 25 de diciembre dice «Día festivo · abrimos mañana a las 9:00»', `
+    ({ ok: txt('[data-status]') === 'Día festivo · abrimos mañana a las 9:00' && document.querySelector('.hours tr.is-today')?.dataset.day === 'festivo', info: txt('[data-status]') })`, '2026-12-25T12:00'],
   ['barberia/index.html', 'Aviso abierto/cerrado y día de hoy en la tabla', `
     const r = document.querySelector('.hours tr.is-today'); ({ ok: /^(Abierto|Cerrado) · /.test(txt('[data-status]')) && !!r, info: txt('[data-status]') })`],
   // ---------- Veterinaria ----------
@@ -162,6 +182,14 @@ const tests = [
     check('#cita-form [name=turno][value=Tarde]'); submit('#cita-form'); const aviso = txt('#cita-form .form-error');
     check('#cita-form [name=turno][value=Mañana]'); submit('#cita-form'); const m = __opened[0] || '';
     ({ ok: pre === 'vacuna' && aviso.includes('domingos') && m.includes('Mascota: Misha (Gato)') && m.includes('Motivo: Vacuna o desparasitación') && m.includes('domingo'), info: m.split('text=')[1]?.replace(/\\n/g, ' | ') })`],
+  ['veterinaria/citas.html', 'Veterinaria: el 24 en la noche sugiere el 26 (se brinca el 25); pedir el 25 avisa que es festivo', `
+    const sug = document.querySelector('#cita-form [name=fecha]').value;
+    set('#cita-form [name=dueno]', 'Laura'); set('#cita-form [name=mascota]', 'Misha'); set('#cita-form [name=fecha]', '2026-12-25'); submit('#cita-form');
+    const err = txt('#cita-form .form-error'); const foco = document.activeElement?.name;
+    ({ ok: sug === '2026-12-26' && err.includes('día festivo') && err.includes('urgencia') && foco === 'fecha' && __opened.length === 0, info: sug + ' · ' + err + ' · foco en ' + foco })`, '2026-12-24T21:00'],
+  ['veterinaria/index.html', 'Veterinaria: el 25 de diciembre el consultorio cierra pero urgencias sigue', `
+    const t = [...document.querySelectorAll('[data-abierto]')].map(e => e.textContent);
+    ({ ok: t.length > 0 && t.every(x => x === 'Día festivo: consultorio cerrado · urgencias 24 h') && document.querySelector('.hours tr.is-today')?.dataset.day === 'festivo', info: t[0] })`, '2026-12-25T11:00'],
   // ---------- Escuela de inglés ----------
   ['academia/examen.html', 'Inglés: el examen avanza al tocar y con 1 de 10 da A1', `
     for (let k = 0; k < 10; k++) { document.querySelector('[data-op="0"]').click(); await new Promise(r => setTimeout(r, 420)); }
@@ -218,12 +246,14 @@ try {
 
   let pass = 0;
   const lista = process.env.ONLY ? tests.filter(t => t[0].includes(process.env.ONLY)) : tests;
-  for (const [page, name, code] of lista) {
+  for (const [page, name, code, ahora] of lista) {
     const [file, q] = page.split('?');
+    const falso = ahora ? await send('Page.addScriptToEvaluateOnNewDocument', { source: relojFalso(ahora) }, sessionId) : null;
     await send('Page.navigate', { url: 'file://' + path.join(root, file) + (q ? '?' + q : '') }, sessionId);
     await sleep(1500);
     await send('Runtime.evaluate', { expression: HELP }, sessionId);
     const r = await send('Runtime.evaluate', { expression: `(async () => { ${code.trim().replace(/;?\s*\(\{/, ';return ({')} })()`, returnByValue: true, awaitPromise: true }, sessionId);
+    if (falso) await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: falso.identifier }, sessionId);
     const v = r.result?.value || { ok: false, info: r.exceptionDetails?.exception?.description || JSON.stringify(r).slice(0, 200) };
     if (v.ok) pass++;
     console.log(`${v.ok ? '✓' : '✗'} ${name}\n    ${v.info}`);
